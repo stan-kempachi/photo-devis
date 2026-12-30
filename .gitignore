@@ -11,6 +11,7 @@ devis_outputs/
 .processed_emails
 .email_processed_hashes
 .last_uid
+.auth_alerte
 
 # Logs
 *.log

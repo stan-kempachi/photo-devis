@@ -74,6 +74,8 @@ class Config:
     poll_interval: int = 60
     output_dir: str = "devis_outputs"
     state_dir: str = "."
+    alerte_urls: list[str] = field(default_factory=list)
+    alerte_canal: str = ""
     entreprise: dict = field(default_factory=entreprise_depuis_env)
 
     @classmethod
@@ -94,5 +96,7 @@ class Config:
             poll_interval=int(env.get("POLL_INTERVAL", "60")),
             output_dir=env.get("DEVIS_OUTPUT_DIR", "devis_outputs"),
             state_dir=env.get("STATE_DIR", "."),
+            alerte_urls=[u.strip() for u in env.get("ALERTE_URLS", "").split(",") if u.strip()],
+            alerte_canal=env.get("ALERTE_CANAL", ""),
             entreprise=entreprise_depuis_env(env),
         )

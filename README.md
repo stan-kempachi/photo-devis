@@ -59,7 +59,7 @@ Guides détaillés : [`docs/SETUP_FR.md`](docs/SETUP_FR.md) · [`docs/SECURITY_F
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q            # 23 tests, API et SMTP simulés — aucun appel réseau
+pytest -q            # 28 tests, API et SMTP simulés — aucun appel réseau
 ruff check . && ruff format --check .
 ```
 
@@ -81,6 +81,7 @@ photo_devis/
   rendu_html.py   gabarit HTML
   rendu_pdf.py    rendu PDF (fpdf2)
   state.py        état local : messages traités, dernier UID IMAP
+  alerte.py       alerte si Gmail refuse le mot de passe d'application
   main.py         boucle de polling
 scripts/photo_to_devis_production.py   point d'entrée du service systemd
 tests/                                 tests unitaires (pytest)

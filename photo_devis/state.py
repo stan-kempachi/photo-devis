@@ -8,6 +8,7 @@ class Etat:
         self.dossier = dossier
         self._traites = os.path.join(dossier, ".processed_emails")
         self._last_uid = os.path.join(dossier, ".last_uid")
+        self._alerte_auth = os.path.join(dossier, ".auth_alerte")
 
     # ----- messages traités (Message-ID) -----
 
@@ -33,3 +34,20 @@ class Etat:
     def ecrire_last_uid(self, uid: int) -> None:
         with open(self._last_uid, "w") as f:
             f.write(str(uid))
+
+    # ----- dernière alerte « identifiant refusé » -----
+
+    def lire_alerte_auth(self) -> float:
+        try:
+            with open(self._alerte_auth) as f:
+                return float(f.read().strip())
+        except (OSError, ValueError):
+            return 0
+
+    def ecrire_alerte_auth(self, horodatage: float) -> None:
+        with open(self._alerte_auth, "w") as f:
+            f.write(str(horodatage))
+
+    def effacer_alerte_auth(self) -> None:
+        if os.path.exists(self._alerte_auth):
+            os.remove(self._alerte_auth)

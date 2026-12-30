@@ -3,7 +3,7 @@
 import sys
 import time
 
-from . import __version__, devis, ia, mail
+from . import __version__, alerte, devis, ia, mail
 from .config import Config, log
 from .state import Etat
 
@@ -38,11 +38,12 @@ def traiter_message(cfg, etat, msg, traites: set) -> None:
         log("  [OK] Traite avec succes!")
 
 
-def poll(cfg, etat) -> None:
+def poll(cfg, etat, suivi) -> None:
     try:
         traites = etat.charger_traites()
         imap = mail.connecter_imap(cfg)
         try:
+            suivi.acceptee()
             last_uid = etat.lire_last_uid()
             if last_uid == 0:
                 # Premier lancement : on repère le dernier UID sans traiter le passé.
@@ -75,6 +76,8 @@ def poll(cfg, etat) -> None:
                 pass
     except Exception as e:
         log(f"[X] Erreur poll: {e}")
+        if "AUTHENTICATIONFAILED" in str(e):
+            suivi.refusee()
 
 
 def run(env=None) -> None:
@@ -84,6 +87,7 @@ def run(env=None) -> None:
         sys.exit(str(e))
     mail.forcer_ipv4()
     etat = Etat(cfg.state_dir)
+    suivi = alerte.SuiviAuth(cfg, etat)
     log("=" * 60)
     log(f"PHOTO -> DEVIS v{__version__} - ANALYSE IA - PRODUCTION")
     log(
@@ -91,7 +95,7 @@ def run(env=None) -> None:
     )
     log("=" * 60)
     while True:
-        poll(cfg, etat)
+        poll(cfg, etat, suivi)
         time.sleep(cfg.poll_interval)
 
 
